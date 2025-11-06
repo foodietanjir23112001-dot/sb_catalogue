@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Product Catalogue</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f4f4f9;
+            color: #333;
+        }
+        .container {
+            max-width: 1200px;
+            margin: auto;
+        }
+        h1 {
+            text-align: center;
+            color: #0056b3;
+            margin-bottom: 30px;
+        }
+        .product-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+        }
+        .product-card {
+            background-color: #fff;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            overflow: hidden;
+            width: 300px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+        }
+        .product-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            display: block;
+        }
+        .product-card h3 {
+            padding: 15px;
+            margin: 0;
+            text-align: center;
+            font-size: 1.1em;
+            color: #333;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.8);
+            padding-top: 60px;
+        }
+        .modal-content {
+            background-color: #fff;
+            margin: 5% auto;
+            padding: 20px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 900px;
+            position: relative;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        .close-btn {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            transition: color 0.3s;
+        }
+        .close-btn:hover,
+        .close-btn:focus {
+            color: #000;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .modal-body {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .media-section {
+            flex: 1 1 40%;
+            min-width: 300px;
+        }
+        .media-section video, .media-section img {
+            width: 100%;
+            height: auto;
+            border-radius: 5px;
+            margin-bottom: 15px;
+        }
+        .info-section {
+            flex: 1 1 50%;
+        }
+        .info-section h2 {
+            color: #007bff;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 10px;
+        }
+        .description-list {
+            list-style: none;
+            padding-left: 0;
+        }
+        .description-list li {
+            background: #e9ecef;
+            margin-bottom: 8px;
+            padding: 10px;
+            border-radius: 4px;
+        }
+        .description-list strong {
+            color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>?? Interactive Product Catalogue</h1>
+
+    <div class="product-list">
+        <div class="product-card" onclick="openModal('product1')">
+            <img src="image1.jpg" alt="Waterproof Tape Image">
+            <h3>Super Strong Waterproof Self-adhesive Flex Tape</h3>
+        </div>
+
+        <div class="product-card" onclick="openModal('product2')">
+            <img src="image2.jpg" alt="Massager Image">
+            <h3>Head & Body Massager with Infrared Therapy</h3>
+        </div>
+
+        <div class="product-card" onclick="openModal('product3')">
+            <img src="image3.jpg" alt="Keychain Flashlight Image">
+            <h3>7 Modes High Power LED + COB Keychain Flashlight</h3>
+        </div>
+    </div>
+</div>
+
+<div id="productModal" class="modal">
+    <div class="modal-content">
+        <span class="close-btn" onclick="closeModal()">&times;</span>
+        <div class="modal-body">
+            <div class="media-section">
+                <video id="modalVideo" controls autoplay muted loop></video>
+                <img id="modalImage" src="" alt="Product Image">
+            </div>
+            <div class="info-section">
+                <h2 id="modalTitle"></h2>
+                <p id="modalDescriptionTitle">**Product Features & Details:**</p>
+                <ul id="modalDescription" class="description-list">
+                    </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Product Data Structure
+    const products = {
+        'product1': {
+            title: "Super Strong Waterproof Self-adhesive Flex Tape",
+            image: "image1.jpg", // UPDATED: Changed from image1.jpg.jpg
+            video: "product1.webm", // UPDATED: Changed from product1.mp4.mp4
+            description: [
+                "**Wide Temperature Range:** Operates from -40? to +260?.",
+                "**Excellent Anti-aging Properties:** Guaranteed anti-aging for over 10 years.",
+                "**Waterproof and Mildew-proof:** Features reliable self-adhesive strips.",
+                "**Easy to Use:** No other tools required; simply peel and press into place.",
+                "**Flexible Sealing:** Can be twisted and sealed into any corner for a great look.",
+                "**High Resistance:** Stain-resistant, UV-resistant, arc-resistant, high-pressure-resistant, and more."
+            ]
+        },
+        'product2': {
+            title: "Head & Body Massager with Infrared Therapy Multi-Purpose Rechargeable Full Body Relaxation Massager",
+            image: "image2.jpg", // UPDATED: Changed from image2.jpg.jpg
+            video: "product2.webm", // UPDATED: Changed from product2.mp4.mp4
+            description: [
+                "**Innovative Design:** 3D meridian massage group with 4 kneading massage heads.",
+                "**3 TCM Massage Modes:** Includes pushing, kneading, and gripping actions.",
+                "**Benefits:** Promotes blood circulation, improves scalp health, reduces fatigue, and relieves stress.",
+                "**Functions:** Unblocks meridians, clears debris, and helps stop dandruff and itching.",
+                "**Infrared Therapy:** Built-in **red light irradiation** helps nourish the hair during the massage."
+            ]
+        },
+        'product3': {
+            title: "7 Modes High Power LED + COB Keychain Flashlight With Type-C Charger - KD088",
+            image: "image3.jpg", // UPDATED: Changed from image3.jpg.jpg
+            video: "product3.webm", // UPDATED: Changed from product3.mp4.mp4
+            description: [
+                "**Model & Material:** KD088, made of ABS.",
+                "**Size:** Compact at 8.8cm / 3.43\".",
+                "**Battery Specs:** 14500 model, 800 MAh capacity.",
+                "**7 Lighting Modes:** High - Low - Strobe - SOS - Sidelight strong floodlight - Sidelight strobe - Red blue flash.",
+                "**Charging:** Conveniently charges via **Type-C Charger**."
+            ]
+        }
+    };
+
+    const modal = document.getElementById("productModal");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalVideo = document.getElementById("modalVideo");
+    const modalImage = document.getElementById("modalImage");
+    const modalDescription = document.getElementById("modalDescription");
+
+    function openModal(productId) {
+        const product = products[productId];
+
+        // Populate Modal
+        modalTitle.textContent = product.title;
+        
+        // Video
+        modalVideo.src = product.video;
+        modalVideo.load(); // Load the video source
+        
+        // Image
+        modalImage.src = product.image;
+        
+        // Description
+        modalDescription.innerHTML = '';
+        product.description.forEach(item => {
+            const li = document.createElement('li');
+            li.innerHTML = item;
+            modalDescription.appendChild(li);
+        });
+        
+        // Show Modal
+        modal.style.display = "block";
+    }
+
+    function closeModal() {
+        // Stop video playback when closing
+        modalVideo.pause();
+        modalVideo.currentTime = 0;
+        
+        // Hide Modal
+        modal.style.display = "none";
+    }
+
+    // Close modal when clicking outside of it
+    window.onclick = function(event) {
+        if (event.target == modal) {
+            closeModal();
+        }
+    }
+</script>
+
+</body>
+</html>
